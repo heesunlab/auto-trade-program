@@ -1,0 +1,41 @@
+"""
+Entry point. Runs the trading loop on a schedule.
+"""
+import time
+import schedule
+from config.settings import config
+from exchange.upbit import UpbitExchange
+from strategies.ma_cross import MACrossStrategy
+from core.trader import Trader
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+def build_trader() -> Trader:
+    exchange = UpbitExchange(
+        api_key=config.exchange.api_key,
+        secret_key=config.exchange.secret_key,
+    )
+    strategy = MACrossStrategy(short_period=9, long_period=21)
+    return Trader(config, exchange, strategy)
+
+
+def main():
+    logger.info("=== Auto Trader Starting ===")
+    logger.info(f"Symbol: {config.trading.symbol}  Timeframe: {config.trading.timeframe}")
+    logger.info(f"Dry run: {config.trading.dry_run}")
+
+    trader = build_trader()
+
+    # Run once immediately, then on schedule
+    trader.run_once()
+    schedule.every(1).hours.do(trader.run_once)
+
+    while True:
+        schedule.run_pending()
+        time.sleep(10)
+
+
+if __name__ == "__main__":
+    main()

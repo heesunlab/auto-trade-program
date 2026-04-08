@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Trader Dashboard</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=6" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">
+      <div class="icon">🤖</div>
+      Auto Trader
+    </div>
+    <div class="header-right">
+      <span id="dry-badge" class="badge badge-dry">🧪 DRY RUN</span>
+      <span id="status-badge" class="badge badge-stop">○ 정지</span>
+      <span id="run-dot" class="pulse-dot pulse-grey"></span>
+      <button id="btn-start" class="btn btn-primary">▶ 시작</button>
+      <button id="btn-stop"  class="btn btn-danger" style="display:none">⏹ 정지</button>
+    </div>
+  </header>
+
+  <!-- ── Market Prices ── -->
+  <div class="grid-3 market-row">
+
+    <div class="card market-card">
+      <div class="market-header">
+        <span class="market-icon market-btc">₿</span>
+        <span class="market-name">비트코인 <span class="market-ticker">BTC/KRW</span></span>
+      </div>
+      <div class="market-price" id="mp-btc-price">-</div>
+      <span class="change-pill pill-neu" id="mp-btc-change">-</span>
+    </div>
+
+    <div class="card market-card">
+      <div class="market-header">
+        <span class="market-icon market-eth">Ξ</span>
+        <span class="market-name">이더리움 <span class="market-ticker">ETH/KRW</span></span>
+      </div>
+      <div class="market-price" id="mp-eth-price">-</div>
+      <span class="change-pill pill-neu" id="mp-eth-change">-</span>
+    </div>
+
+    <div class="card market-card">
+      <div class="market-header">
+        <span class="market-icon market-xrp">✕</span>
+        <span class="market-name">리플 <span class="market-ticker">XRP/KRW</span></span>
+      </div>
+      <div class="market-price" id="mp-xrp-price">-</div>
+      <span class="change-pill pill-neu" id="mp-xrp-change">-</span>
+    </div>
+
+  </div>
+
+  <!-- ── Stat Cards ── -->
+  <div class="grid-3">
+
+    <div class="card">
+      <div class="card-icon icon-green">💰</div>
+      <div class="card-title">잔고</div>
+      <div class="card-value" id="balance">-</div>
+      <div class="card-sub">사용 가능 KRW</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon icon-yellow">📈</div>
+      <div class="card-title">총 수익</div>
+      <div class="card-value stat-neu" id="total-profit">-</div>
+      <div class="card-sub">누적 실현 손익</div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon icon-blue">🔄</div>
+      <div class="card-title">총 거래 수</div>
+      <div class="card-value" id="trade-count">0</div>
+      <div class="card-sub" id="trade-sub">매수 0회 · 매도 0회</div>
+    </div>
+
+  </div>
+
+  <!-- ── Charts ── -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">XRP 1분 차트</div>
+        <div class="card-sub" id="candle-updated">XRP/KRW · 1m</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="candleChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">가격 차트 (실시간)</div>
+        <div class="card-sub">XRP/KRW · 1s tick</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Trade History + Controls ── -->
+  <div class="grid-3">
+
+    <!-- Trade History (spanning 2 cols via CSS trick) -->
+    <div class="card" style="grid-column: span 2">
+      <div class="card-title">📋 거래 내역</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>시간</th>
+              <th>구분</th>
+              <th>체결가</th>
+              <th>수량</th>
+              <th>사유</th>
+            </tr>
+          </thead>
+          <tbody id="trade-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="card">
+      <div class="card-title">⚙️ 설정 &amp; 제어</div>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">전략</span>
+        <span class="ctrl-val">MA Cross 9/21</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">심볼</span>
+        <span class="ctrl-val">BTC/KRW</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">타임프레임</span>
+        <span class="ctrl-val">1h</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">손절 / 익절</span>
+        <span class="ctrl-val"><span class="stat-down">-2%</span> / <span class="stat-up">+4%</span></span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">실거래 모드</span>
+        <div class="toggle-wrap">
+          <span style="font-size:.78rem;color:var(--muted)">DRY</span>
+          <label class="toggle">
+            <input type="checkbox" id="dry-toggle" />
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <span style="font-size:.78rem;color:var(--muted)">LIVE</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
+        <button id="btn-buy"  class="btn btn-green" style="flex:1">▲ 수동 매수</button>
+        <button id="btn-sell" class="btn btn-danger" style="flex:1">▼ 수동 매도</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="/static/js/dashboard.js?v=9"></script>
+</body>
+</html>

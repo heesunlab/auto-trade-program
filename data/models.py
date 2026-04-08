@@ -59,3 +59,8 @@ class Position:
     stop_loss: float
     take_profit: float
     opened_at: datetime = field(default_factory=datetime.now)
+    highest_price: float = 0.0
+
+    def __post_init__(self):
+        if self.highest_price == 0.0:
+            self.highest_price = self.entry_price
